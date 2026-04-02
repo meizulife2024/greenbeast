@@ -286,6 +286,122 @@ button{font-family:var(--fb);cursor:pointer;border:none;background:none}
 .svg-chart{width:100%}
 
 /* ════════════════════════════════════════════════════
+   MOBILE RESPONSIVE
+════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* 整體 layout：垂直堆疊 */
+  body { overflow: hidden; }
+  .app { flex-direction: column; }
+
+  /* Sidebar 在手機上隱藏 */
+  .sidebar { display: none; }
+
+  /* 主區域填滿 */
+  .main { width: 100%; height: 100vh; }
+
+  /* Topbar 簡化 */
+  .topbar { padding: 12px 16px; }
+  .page-title { font-size: 16px; }
+  .page-sub { display: none; }
+  .topbar-right { gap: 6px; }
+  .chip { font-size: 10px; padding: 4px 8px; }
+  /* 手機上只顯示設備狀態，隱藏其他 chip */
+  #streakChip { display: none; }
+
+  /* Content padding 縮小，底部留給 nav */
+  .content { padding: 14px 14px 80px; gap: 14px; }
+
+  /* KPI：2欄 */
+  .kpi-grid { grid-template-columns: repeat(2,1fr); gap: 10px; }
+  .kpi { padding: 14px 12px 10px; }
+  .kpi-val { font-size: 22px; }
+  .kpi-unit { font-size: 11px; }
+  .kpi-delta { font-size: 10px; margin-top: 5px; }
+  .kpi-icon { font-size: 16px; top: 12px; right: 12px; }
+
+  /* Grid layouts：全部單欄 */
+  .g2, .g3, .g4, .g12, .g21 {
+    grid-template-columns: 1fr;
+  }
+
+  /* Card padding 縮小 */
+  .card { padding: 16px; }
+
+  /* Gauge row：2欄 */
+  .gauge-row { flex-wrap: wrap; }
+  .gauge { min-width: calc(50% - 5px); }
+
+  /* Rank hero 縮小 */
+  .rank-num { font-size: 32px; }
+
+  /* Table 縮小字 */
+  .tbl { font-size: 11px; }
+  .tbl th, .tbl td { padding: 7px 8px; }
+
+  /* Report cards 單欄 */
+  .g3 { grid-template-columns: 1fr; }
+
+  /* Notification 位置 */
+  #notif {
+    top: auto;
+    bottom: 80px;
+    right: 12px;
+    left: 12px;
+    max-width: 100%;
+  }
+
+  /* ── 底部導航列 ── */
+  .bottom-nav {
+    display: flex !important;
+  }
+}
+
+/* 底部導航列（手機專用，預設隱藏） */
+.bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: 64px;
+  background: var(--s1);
+  border-top: 1px solid var(--b1);
+  z-index: 50;
+  padding: 0 4px;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.bn-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  padding: 8px 4px;
+  border-radius: var(--rs);
+  transition: all .18s;
+  color: var(--m2);
+  position: relative;
+}
+.bn-item.active { color: var(--green); }
+.bn-icon { font-size: 20px; line-height: 1; }
+.bn-label { font-size: 9px; font-weight: 500; letter-spacing: .3px; }
+.bn-badge {
+  position: absolute;
+  top: 5px; right: calc(50% - 18px);
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--amber);
+  border: 1.5px solid var(--bg);
+}
+.bn-badge.green { background: var(--green); }
+
+/* 桌面版隱藏底部導航 */
+@media (min-width: 769px) {
+  .bottom-nav { display: none !important; }
+}
+
+/* ════════════════════════════════════════════════════
    LOGIN SCREEN
 ════════════════════════════════════════════════════ */
 .login-wrap{
@@ -470,6 +586,28 @@ button{font-family:var(--fb);cursor:pointer;border:none;background:none}
     </div>
   </main>
 </div>
+
+<!-- 底部導航列（手機版） -->
+<nav class="bottom-nav" id="bottomNav">
+  <div class="bn-item active" data-page="dashboard" onclick="App.nav('dashboard');setBnActive(this)">
+    <span class="bn-icon">⚡</span><span class="bn-label">戰績</span>
+  </div>
+  <div class="bn-item" data-page="device" onclick="App.nav('device');setBnActive(this)">
+    <span class="bn-icon">🔧</span><span class="bn-label">設備</span><span class="bn-badge"></span>
+  </div>
+  <div class="bn-item" data-page="carbon" onclick="App.nav('carbon');setBnActive(this)">
+    <span class="bn-icon">🌍</span><span class="bn-label">減碳</span>
+  </div>
+  <div class="bn-item" data-page="achieve" onclick="App.nav('achieve');setBnActive(this)">
+    <span class="bn-icon">🏅</span><span class="bn-label">成就</span><span class="bn-badge green"></span>
+  </div>
+  <div class="bn-item" data-page="rank" onclick="App.nav('rank');setBnActive(this)">
+    <span class="bn-icon">🏆</span><span class="bn-label">排行</span>
+  </div>
+  <div class="bn-item" data-page="settings" onclick="App.nav('settings');setBnActive(this)">
+    <span class="bn-icon">⚙️</span><span class="bn-label">設定</span>
+  </div>
+</nav>
 
 <!-- Notification -->
 <div id="notif" class="hidden">
@@ -1012,6 +1150,10 @@ const App = {
     const navEl = document.querySelector(`[data-page="${page}"]`);
     if (navEl) navEl.classList.add('active');
 
+    // sync bottom nav
+    const bnEl = document.querySelector(`.bn-item[data-page="${page}"]`);
+    setBnActive(bnEl);
+
     const [title, sub] = this.pageMeta[page] || [page, ''];
     document.getElementById('pageTitle').textContent = title;
     document.getElementById('pageSub').textContent = sub;
@@ -1057,6 +1199,12 @@ const App = {
     this._notifTimer = setTimeout(() => n.classList.add('hidden'), 5000);
   },
 };
+
+// ── Bottom nav sync ─────────────────────────────────────────────
+function setBnActive(el) {
+  document.querySelectorAll('.bn-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
 
 // ── INIT ─────────────────────────────────────────────────────────
 // Wire up nav clicks
