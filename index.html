@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#09100a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>綠獸廚餘機 — 減碳戰績平台</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════════════════
+   DESIGN TOKENS
+════════════════════════════════════════════════════ */
+:root {
+  --bg:      #09100a;
+  --s1:      #101810;
+  --s2:      #141f14;
+  --s3:      #192219;
+  --b1:      rgba(74,222,128,.10);
+  --b2:      rgba(74,222,128,.20);
+  --b3:      rgba(74,222,128,.30);
+  --green:   #4ade80;
+  --g2:      #22c55e;
+  --gd:      rgba(74,222,128,.12);
+  --acc:     #a3e635;
+  --amber:   #fbbf24;
+  --blue:    #60a5fa;
+  --red:     #f87171;
+  --txt:     #e8f5e9;
+  --m1:      #5a7060;
+  --m2:      #7a9280;
+  --fh:      'Syne', sans-serif;
+  --fb:      'DM Sans', sans-serif;
+  --r:       12px;
+  --rs:      8px;
+}
+
+/* ════════════════════════════════════════════════════
+   RESET + BASE
+════════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px}
+body{
+  font-family:var(--fb);background:var(--bg);color:var(--txt);
+  height:100vh;display:flex;overflow:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 55% 35% at 8% 15%,rgba(74,222,128,.07) 0%,transparent 65%),
+    radial-gradient(ellipse 35% 50% at 92% 85%,rgba(163,230,53,.05) 0%,transparent 65%);
+}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(74,222,128,.2);border-radius:99px}
+a{color:inherit;text-decoration:none}
+button{font-family:var(--fb);cursor:pointer;border:none;background:none}
+
+/* ════════════════════════════════════════════════════
+   LAYOUT
+════════════════════════════════════════════════════ */
+.app{display:flex;width:100%;height:100vh;position:relative;z-index:1}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:230px;flex-shrink:0;display:flex;flex-direction:column;
+  background:var(--s1);border-right:1px solid var(--b1);overflow-y:auto;
+}
+.logo{padding:22px 20px 18px;border-bottom:1px solid var(--b1)}
+.logo-mark{font-size:26px;animation:gpulse 3s ease-in-out infinite;display:inline-block}
+@keyframes gpulse{0%,100%{filter:drop-shadow(0 0 5px rgba(74,222,128,.5))}50%{filter:drop-shadow(0 0 14px rgba(74,222,128,.95))}}
+.logo-name{font-family:var(--fh);font-weight:800;font-size:17px;color:var(--green);letter-spacing:-.3px;margin-top:6px}
+.logo-sub{font-size:10px;color:var(--m1);letter-spacing:1.5px;text-transform:uppercase;margin-top:3px}
+.nav{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+.nav-section{margin-top:10px}
+.nav-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--m1);padding:8px 10px 5px;font-weight:600}
+.nav-item{
+  display:flex;align-items:center;gap:9px;padding:9px 10px;
+  border-radius:var(--rs);cursor:pointer;font-size:13px;color:var(--m2);
+  transition:all .18s;border:1px solid transparent;user-select:none;
+}
+.nav-item:hover{color:var(--txt);background:var(--gd)}
+.nav-item.active{color:var(--green);background:var(--gd);border-color:var(--b2);font-weight:500}
+.nav-icon{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;font-size:9px;font-weight:700;padding:1px 5px;border-radius:99px}
+.nb-warn{background:var(--amber);color:#0a0f0a}
+.nb-ok{background:var(--green);color:#0a0f0a}
+.sidebar-footer{padding:14px 16px;border-top:1px solid var(--b1)}
+.user-card{display:flex;align-items:center;gap:10px}
+.avatar{
+  width:34px;height:34px;border-radius:50%;
+  background:linear-gradient(135deg,var(--g2),var(--acc));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--fh);font-size:13px;font-weight:700;color:#0a0f0a;flex-shrink:0;
+}
+.user-name{font-size:12px;font-weight:500}
+.user-level{font-size:10px;color:var(--amber);margin-top:2px}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 28px;background:rgba(16,24,16,.88);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--b1);flex-shrink:0;
+}
+.page-title{font-family:var(--fh);font-size:19px;font-weight:700}
+.page-sub{font-size:11px;color:var(--m2);margin-top:2px}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.chip{
+  display:flex;align-items:center;gap:6px;font-size:11px;
+  padding:5px 12px;border-radius:99px;border:1px solid var(--b1);
+  background:var(--s2);color:var(--m2);white-space:nowrap;cursor:default;
+}
+.chip.online{color:var(--green);border-color:rgba(74,222,128,.25);background:var(--gd)}
+.chip.btn-chip{cursor:pointer;transition:background .15s}
+.chip.btn-chip:hover{background:var(--s3)}
+.pulse{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 1.4s ease-in-out infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* ── CONTENT ── */
+.content{flex:1;overflow-y:auto;padding:22px 28px 32px;display:flex;flex-direction:column;gap:18px}
+.page{display:none;flex-direction:column;gap:18px}
+.page.active{display:flex}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.fu{animation:fadeUp .42s ease both}
+.d1{animation-delay:.04s}.d2{animation-delay:.09s}.d3{animation-delay:.14s}
+.d4{animation-delay:.19s}.d5{animation-delay:.24s}
+
+/* ════════════════════════════════════════════════════
+   COMPONENTS
+════════════════════════════════════════════════════ */
+
+/* Card */
+.card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:20px;position:relative;overflow:hidden}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-family:var(--fh);font-size:13px;font-weight:700}
+.card-link{font-size:11px;color:var(--green);cursor:pointer;transition:opacity .15s}
+.card-link:hover{opacity:.7}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{
+  background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);
+  padding:18px 18px 14px;position:relative;overflow:hidden;
+  transition:border-color .2s,transform .2s;cursor:default;
+}
+.kpi:hover{border-color:var(--b2);transform:translateY(-2px)}
+.kpi::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:var(--r) var(--r) 0 0}
+.kpi.g::after{background:linear-gradient(90deg,var(--g2),var(--acc))}
+.kpi.a::after{background:linear-gradient(90deg,#f59e0b,var(--amber))}
+.kpi.b::after{background:linear-gradient(90deg,#3b82f6,var(--blue))}
+.kpi-lbl{font-size:10px;letter-spacing:1.1px;text-transform:uppercase;color:var(--m1);font-weight:600;margin-bottom:8px}
+.kpi-val{font-family:var(--fh);font-size:26px;font-weight:800;line-height:1}
+.kpi-unit{font-family:var(--fb);font-size:12px;color:var(--m2);font-weight:400;margin-left:2px}
+.kpi-delta{margin-top:8px;font-size:11px;font-weight:500}
+.kpi-delta.up{color:var(--green)}.kpi-delta.neu{color:var(--m2)}.kpi-delta.dn{color:var(--red)}
+.kpi-icon{position:absolute;top:15px;right:16px;font-size:20px;opacity:.28}
+
+/* Grids */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.g12{display:grid;grid-template-columns:1fr 1.6fr;gap:18px}
+.g21{display:grid;grid-template-columns:2fr 1fr;gap:18px}
+
+/* Progress */
+.prog-label{display:flex;justify-content:space-between;font-size:11px;color:var(--m2);margin-bottom:5px}
+.prog-track{height:5px;background:var(--s3);border-radius:99px;overflow:hidden}
+.prog-bar{height:100%;border-radius:99px;transition:width 1.2s cubic-bezier(.22,1,.36,1)}
+.pb-g{background:linear-gradient(90deg,var(--g2),var(--green))}
+.pb-a{background:linear-gradient(90deg,#f59e0b,var(--amber))}
+.pb-b{background:linear-gradient(90deg,#3b82f6,var(--blue))}
+
+/* Alert */
+.alert{
+  display:flex;align-items:flex-start;gap:8px;
+  border-radius:var(--rs);padding:10px 12px;
+  font-size:11px;line-height:1.5;
+}
+.alert.warn{background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.2);color:var(--amber)}
+.alert.ok{background:rgba(74,222,128,.07);border:1px solid rgba(74,222,128,.2);color:var(--green)}
+.alert.err{background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.2);color:var(--red)}
+
+/* Metric row */
+.mrow{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--b1)}
+.mrow:last-child{border-bottom:none}
+.mlbl{font-size:12px;color:var(--m2)}
+.mval{font-size:13px;font-weight:500;display:flex;align-items:center;gap:5px}
+.tag{font-size:10px;padding:2px 7px;border-radius:99px;font-weight:600}
+.tag.ok{background:rgba(74,222,128,.15);color:var(--green)}
+.tag.warn{background:rgba(251,191,36,.15);color:var(--amber)}
+.tag.err{background:rgba(248,113,113,.15);color:var(--red)}
+
+/* Gauges */
+.gauge-row{display:flex;gap:10px;margin-bottom:14px}
+.gauge{flex:1;background:var(--s2);border-radius:var(--rs);padding:14px 12px;text-align:center;border:1px solid var(--b1)}
+.gauge-val{font-family:var(--fh);font-size:22px;font-weight:800}
+.gauge-lbl{font-size:10px;color:var(--m1);margin-top:4px;letter-spacing:1px;text-transform:uppercase}
+.gauge-sub{font-size:10px;margin-top:3px}
+
+/* Rank */
+.rank-hero{display:flex;align-items:center;gap:14px;background:var(--gd);border:1px solid var(--b2);border-radius:10px;padding:14px;margin-bottom:14px}
+.rank-num{font-family:var(--fh);font-size:40px;font-weight:800;color:var(--green);line-height:1}
+.rank-il{font-size:10px;color:var(--m1);text-transform:uppercase;letter-spacing:1px}
+.rank-in{font-size:14px;font-weight:600;margin-top:2px}
+.rank-id{font-size:11px;color:var(--green);margin-top:2px}
+.rank-list{display:flex;flex-direction:column;gap:5px}
+.ri{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:var(--rs);font-size:12px;transition:background .15s}
+.ri:hover{background:var(--s2)}
+.ri.me{background:rgba(74,222,128,.07);border:1px solid rgba(74,222,128,.15)}
+.rpos{font-family:var(--fh);font-weight:700;font-size:13px;width:22px;text-align:center;flex-shrink:0}
+.rpos.gold{color:#fbbf24}.rpos.silver{color:#94a3b8}.rpos.bronze{color:#cd7c4e}
+.rpos.me{color:var(--green)}.rpos.dim{color:var(--m1)}
+.rname{flex:1}
+.rkg{font-size:11px;color:var(--m2)}
+
+/* Medals */
+.medal-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.medal-item{display:flex;align-items:center;gap:7px;background:var(--s2);border-radius:var(--rs);padding:8px 10px;font-size:11px;transition:background .15s}
+.medal-item:hover{background:var(--s3)}
+.medal-item.locked{opacity:.35}
+.me-emoji{font-size:15px;flex-shrink:0}
+
+/* Tasks */
+.task-item{display:flex;align-items:center;gap:8px;font-size:12px;padding:5px 0}
+.task-icon{font-size:13px;flex-shrink:0}
+.task-text{flex:1}
+.task-text.done{color:var(--m1);text-decoration:line-through}
+.task-pct{font-size:10px;color:var(--green);font-weight:600;white-space:nowrap}
+
+/* Table */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{text-align:left;padding:8px 10px;color:var(--m1);font-weight:500;border-bottom:1px solid var(--b1);font-size:10px;text-transform:uppercase;letter-spacing:1px}
+.tbl td{padding:10px 10px;border-bottom:1px solid var(--b1)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--s2)}
+
+/* Report card */
+.rcard{border:1px solid var(--b1);border-radius:var(--r);overflow:hidden;transition:border-color .2s;cursor:pointer}
+.rcard:hover{border-color:var(--b2)}
+.rcard-top{padding:18px;background:var(--s2)}
+.rcard-type{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--m1);margin-bottom:6px}
+.rcard-name{font-family:var(--fh);font-size:16px;font-weight:700}
+.rcard-date{font-size:11px;color:var(--m2);margin-top:4px}
+.rcard-bot{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:var(--s1)}
+.rcard-size{font-size:11px;color:var(--m2)}
+
+/* Eco */
+.eco-total{text-align:center;padding:16px 12px;background:var(--gd);border:1px solid var(--b2);border-radius:10px;margin-bottom:14px}
+.eco-num{font-family:var(--fh);font-size:34px;font-weight:800;color:var(--green);line-height:1}
+.eco-sub{font-size:11px;color:var(--green);font-weight:500;margin-top:3px}
+.eco-meta{font-size:10px;color:var(--m1);margin-top:2px;letter-spacing:1px;text-transform:uppercase}
+.eco-item{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--b1)}
+.eco-item:last-child{border-bottom:none}
+.eco-ei{font-size:19px;flex-shrink:0}
+.eco-lbl{font-size:10px;color:var(--m2)}
+.eco-val{font-size:13px;font-weight:600}
+
+/* Settings toggle */
+.srow{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--b1)}
+.srow:last-child{border-bottom:none}
+.sname{font-size:13px;font-weight:500}
+.sdesc{font-size:11px;color:var(--m2);margin-top:3px}
+.toggle{width:38px;height:22px;background:var(--s3);border-radius:99px;position:relative;cursor:pointer;transition:background .2s;border:1px solid var(--b2);flex-shrink:0}
+.toggle.on{background:var(--g2)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
+.toggle.on::after{transform:translateX(16px)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 18px;border-radius:99px;font-size:12px;font-weight:600;cursor:pointer;transition:all .18s;border:none;font-family:var(--fb)}
+.btn-primary{background:var(--green);color:#0a0f0a}
+.btn-primary:hover{background:var(--acc)}
+.btn-ghost{background:var(--gd);color:var(--green);border:1px solid var(--b2)}
+.btn-ghost:hover{background:rgba(74,222,128,.2)}
+.btn-ghost:active{transform:scale(.97)}
+.btn-danger{background:rgba(248,113,113,.15);color:var(--red)}
+.dl-btn{font-size:11px;padding:6px 14px;border-radius:99px;background:var(--gd);border:1px solid var(--b2);color:var(--green);cursor:pointer;transition:all .15s;font-weight:500;font-family:var(--fb)}
+.dl-btn:hover{background:rgba(74,222,128,.22)}
+
+/* Inline SVG chart */
+.svg-chart{width:100%}
+
+/* ════════════════════════════════════════════════════
+   LOGIN SCREEN
+════════════════════════════════════════════════════ */
+.login-wrap{
+  display:none;position:fixed;inset:0;background:var(--bg);
+  z-index:200;align-items:center;justify-content:center;
+}
+.login-wrap.show{display:flex}
+.login-box{
+  background:var(--s1);border:1px solid var(--b1);border-radius:20px;
+  padding:40px;text-align:center;width:360px;
+  animation:fadeUp .5s ease;
+}
+.login-logo{font-size:48px;margin-bottom:12px;animation:gpulse 3s ease-in-out infinite;display:block}
+.login-title{font-family:var(--fh);font-size:22px;font-weight:800;color:var(--green)}
+.login-sub{font-size:12px;color:var(--m2);margin-top:6px;line-height:1.5}
+.login-device{background:var(--s2);border-radius:10px;padding:12px 16px;margin:20px 0;font-size:12px;color:var(--m2);line-height:1.5}
+.login-device b{color:var(--txt);display:block;font-size:15px;margin-bottom:3px}
+.line-btn{
+  width:100%;padding:14px;border-radius:12px;background:#06C755;color:#fff;
+  font-size:15px;font-weight:700;cursor:pointer;border:none;font-family:var(--fb);
+  transition:opacity .18s;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.line-btn:hover{opacity:.88}
+.line-btn:disabled{opacity:.6;cursor:not-allowed}
+.login-note{font-size:10px;color:var(--m1);margin-top:12px;line-height:1.6}
+
+/* ════════════════════════════════════════════════════
+   NOTIFICATION BANNER
+════════════════════════════════════════════════════ */
+#notif{
+  position:fixed;top:16px;right:20px;background:var(--s1);
+  border:1px solid var(--b2);border-radius:var(--r);padding:14px 18px;
+  display:flex;align-items:center;gap:12px;
+  box-shadow:0 8px 32px rgba(0,0,0,.4);z-index:100;max-width:300px;
+  animation:slideIn .4s cubic-bezier(.22,1,.36,1);font-size:12px;
+}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+#notif.hidden{display:none}
+.ni{font-size:20px;flex-shrink:0}
+.nt{font-weight:600;color:var(--green);margin-bottom:2px;font-size:13px}
+.nb{color:var(--m2);line-height:1.4}
+.nx{margin-left:auto;cursor:pointer;color:var(--m1);font-size:16px;flex-shrink:0}
+
+/* Loading state */
+.loading{display:flex;align-items:center;justify-content:center;padding:40px;color:var(--m2);font-size:13px;gap:10px}
+.spin{width:18px;height:18px;border:2px solid var(--b2);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- ════════ LOGIN SCREEN ════════ -->
+<div class="login-wrap show" id="loginWrap">
+  <div class="login-box">
+    <span class="login-logo">🌿</span>
+    <div class="login-title">綠獸廚餘機</div>
+    <div class="login-sub">減碳戰績平台<br>登入查看您的設備數據</div>
+    <div class="login-device" id="loginDeviceHint">
+      <b>掃描設備 QR Code</b>
+      掃描設備背面的 QR Code 將自動帶入您的設備序號
+    </div>
+    <button class="line-btn" id="lineLoginBtn" onclick="App.login()">
+      <svg width="22" height="22" viewBox="0 0 48 48"><path fill="#fff" d="M24 4C12.95 4 4 11.8 4 21.4c0 8.16 6.44 15.02 15.24 16.76-.58 2.18-2.1 7.92-2.4 9.14-.38 1.46.54 1.44 1.14 1.05l10.68-7.08c.96.14 1.94.2 2.96.2 11.05 0 20-7.8 20-17.4S35.05 4 24 4z"/></svg>
+      使用 LINE 帳號登入
+    </button>
+    <div class="login-note">登入即代表您同意使用條款與隱私政策<br>您的數據僅限本設備帳號存取，不對外共享</div>
+  </div>
+</div>
+
+<!-- ════════ APP SHELL ════════ -->
+<div class="app" id="appShell" style="display:none">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <span class="logo-mark">🌿</span>
+      <div class="logo-name">綠獸廚餘機</div>
+      <div class="logo-sub">減碳戰績平台</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-item active" data-page="dashboard"><span class="nav-icon">⚡</span>今日戰績</div>
+      <div class="nav-item" data-page="device"><span class="nav-icon">🔧</span>設備監控<span class="nav-badge nb-warn">⚠</span></div>
+      <div class="nav-item" data-page="carbon"><span class="nav-icon">🌍</span>減碳分析</div>
+      <div class="nav-item" data-page="achieve"><span class="nav-icon">🏅</span>成就中心<span class="nav-badge nb-ok">3</span></div>
+      <div class="nav-item" data-page="rank"><span class="nav-icon">🏆</span>排行榜</div>
+      <div class="nav-section">
+        <div class="nav-label">企業版</div>
+        <div class="nav-item" data-page="esg"><span class="nav-icon">📄</span>ESG 報告</div>
+        <div class="nav-item" data-page="stores"><span class="nav-icon">🏢</span>多店管理</div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">帳戶</div>
+        <div class="nav-item" data-page="settings"><span class="nav-icon">⚙️</span>設定</div>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="avatar" id="userAvatar">崇</div>
+        <div>
+          <div class="user-name" id="userName">載入中…</div>
+          <div class="user-level" id="userLevel">⭐⭐⭐ 黃金永續店家</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title" id="pageTitle">今日戰績總覽</div>
+        <div class="page-sub" id="pageSub"></div>
+      </div>
+      <div class="topbar-right">
+        <div class="chip" id="streakChip">🔥 —</div>
+        <div class="chip online" id="statusChip"><span class="pulse"></span>設備在線</div>
+        <div class="chip btn-chip" onclick="App.showNotif('🎉','今日減碳創新高！','今日已達 10.8 kg CO₂e，超越昨日紀錄')">🔔 通知</div>
+      </div>
+    </div>
+
+    <div class="content" id="content">
+
+      <!-- ══ DASHBOARD ══ -->
+      <div class="page active" id="pg-dashboard">
+        <div class="kpi-grid" id="kpi-grid">
+          <div class="loading"><div class="spin"></div>載入中…</div>
+        </div>
+        <div class="g12 fu d2" id="row2">
+          <div class="card" id="device-card"></div>
+          <div class="card" id="chart-card"></div>
+        </div>
+        <div class="g3 fu d3" id="row3">
+          <div class="card" id="rank-snap"></div>
+          <div class="card" id="achieve-snap"></div>
+          <div class="card" id="eco-snap"></div>
+        </div>
+      </div>
+
+      <!-- ══ DEVICE ══ -->
+      <div class="page" id="pg-device">
+        <div class="card fu d1" id="device-main"></div>
+        <div class="g2 fu d2" id="device-row2"></div>
+        <div class="card fu d3" id="device-log"></div>
+      </div>
+
+      <!-- ══ CARBON ══ -->
+      <div class="page" id="pg-carbon">
+        <div class="kpi-grid fu d1" id="carbon-kpis"></div>
+        <div class="card fu d2" id="carbon-chart"></div>
+        <div class="g2 fu d3" id="carbon-row2"></div>
+      </div>
+
+      <!-- ══ ACHIEVE ══ -->
+      <div class="page" id="pg-achieve">
+        <div class="card fu d1" id="achieve-level"></div>
+        <div class="g2 fu d2" id="achieve-row2"></div>
+        <div class="card fu d3" id="achieve-points"></div>
+      </div>
+
+      <!-- ══ RANK ══ -->
+      <div class="page" id="pg-rank">
+        <div class="g2 fu d1" id="rank-main"></div>
+      </div>
+
+      <!-- ══ ESG ══ -->
+      <div class="page" id="pg-esg">
+        <div class="card fu d1" id="esg-main"></div>
+        <div class="g2 fu d2" id="esg-row2"></div>
+      </div>
+
+      <!-- ══ STORES ══ -->
+      <div class="page" id="pg-stores">
+        <div class="kpi-grid fu d1" id="stores-kpis"></div>
+        <div class="card fu d2" id="stores-table"></div>
+      </div>
+
+      <!-- ══ SETTINGS ══ -->
+      <div class="page" id="pg-settings">
+        <div class="g2 fu d1" id="settings-main"></div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- Notification -->
+<div id="notif" class="hidden">
+  <span class="ni" id="notif-icon">🎉</span>
+  <div>
+    <div class="nt" id="notif-title"></div>
+    <div class="nb" id="notif-body"></div>
+  </div>
+  <span class="nx" onclick="document.getElementById('notif').classList.add('hidden')">✕</span>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     API CLIENT (inline, no bundler needed)
+════════════════════════════════════════════════════ -->
+<script>
+// ── CONFIG ─────────────────────────────────────────────────────
+const CONFIG = {
+  USE_MOCK:         true,                          // ← 上線改 false
+  BASE_URL:         'https://api.greenbeast.tw/v1',// ← 後端填入
+  LINE_CHANNEL_ID:  '2009682404',        // ← LINE Channel ID
+  REDIRECT_URI:     'https://greenbeast.vercel.app/callback',
+};
+
+// ── AUTH ────────────────────────────────────────────────────────
+const Auth = {
+  get token()    { return localStorage.getItem('gb_jwt'); },
+  get user()     { try { return JSON.parse(localStorage.getItem('gb_user')); } catch { return null; } },
+  get deviceId() { return localStorage.getItem('gb_device') || 'GB-1023'; },
+  get orgId()    { return localStorage.getItem('gb_org') || 'ORG-001'; },
+  isLoggedIn()   { return !!this.token; },
+
+  // Real LINE Login
+  startLINELogin() {
+    const state = Math.random().toString(36).slice(2);
+    sessionStorage.setItem('gb_state', state);
+    const p = new URLSearchParams({
+      response_type: 'code',
+      client_id:     CONFIG.LINE_CHANNEL_ID,
+      redirect_uri:  CONFIG.REDIRECT_URI,
+      state, scope:  'profile openid',
+    });
+    window.location.href = `https://access.line.me/oauth2/v2.1/authorize?${p}`;
+  },
+
+  // Mock login (dev only)
+  mockLogin() {
+    localStorage.setItem('gb_jwt',    'mock_token');
+    localStorage.setItem('gb_user',   JSON.stringify({ name:'崇德餐廳', picture:null }));
+    localStorage.setItem('gb_device', 'GB-1023');
+    localStorage.setItem('gb_org',    'ORG-001');
+  },
+
+  logout() {
+    ['gb_jwt','gb_user','gb_device','gb_org'].forEach(k => localStorage.removeItem(k));
+    location.reload();
+  },
+};
+
+// ── API CLIENT ──────────────────────────────────────────────────
+async function api(path, opts = {}) {
+  const r = await fetch(`${CONFIG.BASE_URL}${path}`, {
+    headers: {
+      'Content-Type': 'application/json',
+      ...(Auth.token ? { Authorization: `Bearer ${Auth.token}` } : {}),
+    }, ...opts,
+  });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+
+// ── MOCK DATA ───────────────────────────────────────────────────
+const MOCK = {
+  dashboard: { store_name:'崇德餐廳', today_processed_kg:38.6, month_processed_kg:1120, today_carbon_kg:10.8, month_carbon_kg:308, month_savings_ntd:4280, payback_pct:42, total_carbon_kg:2380, green_points:8420, streak_days:27, device_online:true },
+  device:    { online:true, mode:'自動發酵', temperature_c:52, humidity_pct:71, power_kwh:2.8, rpm:120, bin_capacity_pct:65, runtime_hours:6.2, last_feed_time:'14:32', daily_feeds:4, total_error_count:0, consecutive_ok_days:27, alerts:[{level:'warn',message:'濕度偏高 (71%)，建議補加乾料'}], logs:[{time:'14:32',event:'投料',value:'8.4 kg',status:'ok'},{time:'11:15',event:'投料',value:'9.2 kg',status:'ok'},{time:'09:40',event:'系統啟動',value:'—',status:'ok'},{time:'08:00',event:'濕度偏高警報',value:'73%',status:'warn'}] },
+  carbon:    { month_carbon_kg:308, total_carbon_kg:2380, month_savings_ntd:4280, total_savings_ntd:28400, carbon_credits_tco2:2.38, tree_equivalent:98, car_km_equivalent:9200, cleaning_saved:43, water_saved_l:1240, monthly_trend:[148,162,155,172,168,185,192,201,215,228,248,308], savings_breakdown:{cleaning:2580,processing:1120,labor:580,electricity_cost:-320} },
+  rank:      { my_rank:5, my_rank_delta:2, my_kg:308, store_name:'崇德餐廳', efficiency_rank:1, stability_rank:2, leaderboard:[{rank:1,name:'天香樓',kg:520},{rank:2,name:'鮮膳坊',kg:488},{rank:3,name:'御廚居',kg:421},{rank:4,name:'玉荷包',kg:356},{rank:5,name:'崇德餐廳',kg:308,is_me:true},{rank:6,name:'旺福廚房',kg:284},{rank:7,name:'喜宴樓',kg:251},{rank:8,name:'老茶館',kg:198}] },
+  achieve:   { level:'黃金永續店家', level_pts:880, next_level:'鉑金永續店家', next_level_pts:1000, streak_days:12, no_error_days:27, medals:[{id:'s7',name:'連續7天使用',unlocked:true},{id:'c100',name:'減碳破100kg',unlocked:true},{id:'e30',name:'零故障30天',unlocked:true},{id:'fm',name:'首月完成',unlocked:true},{id:'rpt',name:'首次查看報表',unlocked:true},{id:'t1',name:'完成首個任務',unlocked:true},{id:'top3',name:'排行榜前3名',unlocked:false},{id:'c1t',name:'減碳破1噸',unlocked:false}], tasks:[{id:'t1',name:'連續5天投料',done:true,pct:100,pts:50},{id:'t2',name:'減碳達150kg',done:false,pct:92,pts:80},{id:'t3',name:'無異常連7天',done:false,pct:57,pts:60},{id:'t4',name:'查看排行榜',done:true,pct:100,pts:20}] },
+  stores:    { total:5, normal:4, alert:1, best_store:'崇德店', total_carbon_kg:3200, total_savings_ntd:18400, list:[{name:'崇德店',status:'ok',processed:1120,carbon:308,savings:4280,rank:5},{name:'竹北店',status:'ok',processed:1040,carbon:285,savings:3960,rank:8},{name:'中港店',status:'warn',processed:820,carbon:225,savings:3120,rank:14},{name:'南屯店',status:'ok',processed:760,carbon:208,savings:2890,rank:19},{name:'北屯店',status:'ok',processed:680,carbon:186,savings:2510,rank:24}] },
+};
+
+async function getData(key, path, params='') {
+  if (CONFIG.USE_MOCK) return MOCK[key];
+  return api(path + params);
+}
+
+// ── RENDER HELPERS ──────────────────────────────────────────────
+const h = (tag, cls, html) => `<${tag} class="${cls}">${html}</${tag}>`;
+const kpi = (cls, icon, lbl, val, unit, delta, dcls) =>
+  `<div class="kpi ${cls} fu"><div class="kpi-icon">${icon}</div><div class="kpi-lbl">${lbl}</div><div class="kpi-val">${val}<span class="kpi-unit">${unit}</span></div><div class="kpi-delta ${dcls}">${delta}</div></div>`;
+const mrow = (lbl, val, extra='') => `<div class="mrow"><span class="mlbl">${lbl}</span><span class="mval">${val}${extra}</span></div>`;
+const prog = (lbl, val, cls) => `<div style="margin-bottom:10px"><div class="prog-label"><span>${lbl}</span><span>${val}%</span></div><div class="prog-track"><div class="prog-bar ${cls}" style="width:0%" data-target="${val}%"></div></div></div>`;
+const tag  = (text, cls) => `<span class="tag ${cls}">${text}</span>`;
+
+function svgChart(trend, color='#4ade80', gradId='gc') {
+  const max = Math.max(...trend), min = Math.min(...trend);
+  const w = 540, h = 120, pad = 10;
+  const x = i => pad + i * ((w - 2*pad) / (trend.length - 1));
+  const y = v => h - pad - ((v - min) / (max - min || 1)) * (h - 2*pad - 10);
+  const pts = trend.map((v,i) => `${x(i)},${y(v)}`).join(' ');
+  const area = `M${x(0)},${y(trend[0])} ${trend.map((v,i)=>`L${x(i)},${y(v)}`).join(' ')} L${x(trend.length-1)},${h} L${x(0)},${h}Z`;
+  return `<svg class="svg-chart" viewBox="0 0 ${w} ${h+10}" preserveAspectRatio="none">
+    <defs><linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${color}" stop-opacity=".28"/>
+      <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+    </linearGradient></defs>
+    <path d="${area}" fill="url(#${gradId})"/>
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${x(trend.length-1)}" cy="${y(trend[trend.length-1])}" r="4" fill="${color}"/>
+  </svg>`;
+}
+
+// ── PAGE RENDERERS ──────────────────────────────────────────────
+const Renderers = {
+
+  async dashboard() {
+    const [d, dev, c, r, a] = await Promise.all([
+      getData('dashboard', `/devices/${Auth.deviceId}/dashboard`),
+      getData('device',    `/devices/${Auth.deviceId}/status`),
+      getData('carbon',    `/devices/${Auth.deviceId}/carbon`),
+      getData('rank',      `/leaderboard?device_id=${Auth.deviceId}`),
+      getData('achieve',   `/devices/${Auth.deviceId}/achievements`),
+    ]);
+
+    // topbar
+    document.getElementById('streakChip').textContent = `🔥 連續 ${d.streak_days} 天運作`;
+    document.getElementById('statusChip').innerHTML = d.device_online
+      ? '<span class="pulse"></span>設備在線'
+      : '<span style="color:var(--red)">●</span> 設備離線';
+
+    // KPIs
+    document.getElementById('kpi-grid').innerHTML = [
+      kpi('g','♻️','今日處理量',d.today_processed_kg,' kg','↑ 12% 較昨日','up'),
+      kpi('g','📦','本月處理量',d.month_processed_kg.toLocaleString(),' kg','↑ 8% 較上月','up'),
+      kpi('g','🌿','本月減碳',d.month_carbon_kg,' kg CO₂e','= '+c.tree_equivalent+' 棵樹當量','neu'),
+      kpi('a','💰','本月節省費用','NT$'+d.month_savings_ntd.toLocaleString(),'','↑ 省清運費','up'),
+      kpi('a','📈','回本進度',d.payback_pct,' %','預估 14 個月','neu'),
+      kpi('b','🌍','累積減碳',d.total_carbon_kg.toLocaleString(),' kg','≈ 少開 9,200 km','neu'),
+      kpi('g','🎯','綠積分',d.green_points.toLocaleString(),' pts','可折抵 NT$'+(d.green_points/10),'up'),
+      kpi('g','⚡','今日減碳',d.today_carbon_kg,' kg','↑ 今日新高！','up'),
+    ].join('');
+
+    // Device card
+    const humidity_class = dev.humidity_pct > 70 ? 'warn' : 'ok';
+    document.getElementById('device-card').innerHTML = `
+      <div class="card-head"><div class="card-title">⚙️ 即時設備狀態</div><div class="chip online" style="font-size:10px;padding:3px 10px"><span class="pulse"></span>在線</div></div>
+      ${mrow('溫度', dev.temperature_c+'°C', tag('正常','ok'))}
+      ${mrow('濕度', dev.humidity_pct+'%', tag(humidity_class==='warn'?'略高':'正常', humidity_class))}
+      ${mrow('耗電', dev.power_kwh+' kWh', tag('低耗能','ok'))}
+      ${mrow('今日運轉', dev.runtime_hours+' 小時')}
+      ${mrow('最後投料', dev.last_feed_time)}
+      <div style="margin-top:14px">
+        ${prog('料桶容量', dev.bin_capacity_pct, 'pb-a')}
+        ${prog('回本進度', d.payback_pct, 'pb-g')}
+      </div>
+      ${dev.alerts.map(a=>`<div class="alert ${a.level}" style="margin-top:10px">⚠️ ${a.message}</div>`).join('')}
+    `;
+
+    // Chart card
+    document.getElementById('chart-card').innerHTML = `
+      <div class="card-head"><div class="card-title">📊 7 天趨勢</div>
+        <div style="display:flex;gap:6px"><span class="dl-btn">7天</span><span class="dl-btn" style="opacity:.5">30天</span><span class="dl-btn" style="opacity:.5">月</span></div>
+      </div>
+      ${svgChart(c.monthly_trend.slice(-7),'#4ade80','tg1')}
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <div style="flex:1;background:var(--s2);border-radius:8px;padding:10px;text-align:center">
+          <div style="font-size:10px;color:var(--m1);margin-bottom:3px">7天減碳</div>
+          <div style="font-family:var(--fh);font-size:18px;font-weight:800;color:var(--green)">+23%</div>
+        </div>
+        <div style="flex:1;background:var(--s2);border-radius:8px;padding:10px;text-align:center">
+          <div style="font-size:10px;color:var(--m1);margin-bottom:3px">7天節費</div>
+          <div style="font-family:var(--fh);font-size:18px;font-weight:800;color:var(--amber)">+NT$980</div>
+        </div>
+        <div style="flex:1;background:var(--s2);border-radius:8px;padding:10px;text-align:center">
+          <div style="font-size:10px;color:var(--m1);margin-bottom:3px">單日最高</div>
+          <div style="font-family:var(--fh);font-size:18px;font-weight:800;color:var(--txt)">15.2 kg</div>
+        </div>
+      </div>
+    `;
+
+    // Rank snap
+    const me = r.leaderboard.find(x=>x.is_me) || r.leaderboard[r.my_rank-1];
+    document.getElementById('rank-snap').innerHTML = `
+      <div class="card-head"><div class="card-title">🏆 本月排行榜</div><span class="card-link" onclick="App.nav('rank')">查看全部 →</span></div>
+      <div class="rank-hero"><div class="rank-num">#${r.my_rank}</div>
+        <div><div class="rank-il">全平台排名</div><div class="rank-in">${r.store_name}</div><div class="rank-id">↑ 上升 ${r.my_rank_delta} 名 🎉</div></div>
+      </div>
+      <div class="rank-list">${r.leaderboard.slice(0,5).map(item=>{
+        const posClass = item.rank===1?'gold':item.rank===2?'silver':item.rank===3?'bronze':item.is_me?'me':'dim';
+        return `<div class="ri${item.is_me?' me':''}">
+          <span class="rpos ${posClass}">${item.rank}</span>
+          <span class="rname${item.is_me?' ':''}" style="${item.is_me?'color:var(--green);font-weight:600':''}">${item.name}${item.is_me?' ← 你':''}</span>
+          <span class="rkg" style="${item.is_me?'color:var(--green)':''}">${item.kg} kg</span>
+        </div>`;
+      }).join('')}</div>
+    `;
+
+    // Achieve snap
+    document.getElementById('achieve-snap').innerHTML = `
+      <div class="card-head"><div class="card-title">🏅 成就中心</div><span class="card-link" onclick="App.nav('achieve')">查看全部 →</span></div>
+      <div style="background:var(--s2);border-radius:10px;padding:12px;margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span style="font-size:12px;font-weight:600;color:var(--amber)">⭐ ${a.level}</span>
+          <span style="font-size:10px;color:var(--m1)">差 ${a.next_level_pts-a.level_pts} 分升級</span>
+        </div>
+        <div class="prog-track"><div class="prog-bar pb-a" style="width:0%" data-target="${Math.round(a.level_pts/a.next_level_pts*100)}%"></div></div>
+        <div style="font-size:10px;color:var(--m1);text-align:right;margin-top:4px">${a.level_pts} / ${a.next_level_pts} pts</div>
+      </div>
+      <div class="medal-grid" style="margin-bottom:14px">
+        ${a.medals.slice(0,4).map(m=>`<div class="medal-item${m.unlocked?'':' locked'}"><span class="me-emoji">${['🔥','🌍','⚡','🌱'][a.medals.indexOf(m)%4]}</span>${m.name}</div>`).join('')}
+      </div>
+      ${a.tasks.map(t=>`<div class="task-item">
+        <span class="task-icon">${t.done?'✅':t.pct>0?'🔄':'⬜'}</span>
+        <span class="task-text${t.done?' done':''}">${t.name}</span>
+        <span class="task-pct">${t.done?'完成！':t.pct+'%'}</span>
+      </div>`).join('')}
+    `;
+
+    // Eco snap
+    document.getElementById('eco-snap').innerHTML = `
+      <div class="card-head"><div class="card-title">🌍 減碳換算</div><span style="font-size:10px;color:var(--m2)">本月成果</span></div>
+      <div class="eco-total">
+        <div class="eco-num">${c.month_carbon_kg}</div>
+        <div class="eco-sub">kg CO₂e 本月減碳</div>
+        <div class="eco-meta">累計 ${c.total_carbon_kg.toLocaleString()} kg</div>
+      </div>
+      ${[['🌳','種樹等值',c.tree_equivalent+' 棵'],['🚗','等於少開',c.car_km_equivalent.toLocaleString()+' km'],['🗑️','減少清運',c.cleaning_saved+' 次'],['💧','節省用水',c.water_saved_l.toLocaleString()+' 公升']].map(([i,l,v])=>`
+        <div class="eco-item"><div class="eco-ei">${i}</div><div style="flex:1"><div class="eco-lbl">${l}</div><div class="eco-val">${v}</div></div></div>
+      `).join('')}
+      <div style="margin-top:12px"><button class="btn btn-ghost" style="width:100%" onclick="App.nav('esg')">📄 下載 ESG 月報</button></div>
+    `;
+
+    Renderers.animateProgress();
+  },
+
+  async device() {
+    const dev = await getData('device', `/devices/${Auth.deviceId}/status`);
+    const hc = dev.humidity_pct > 70 ? 'warn' : 'ok';
+
+    document.getElementById('device-main').innerHTML = `
+      <div class="card-head">
+        <div><div class="card-title">🔧 設備詳細監控</div><div style="font-size:11px;color:var(--m2);margin-top:3px">設備 ID：${Auth.deviceId} ｜ ${dev.mode}</div></div>
+        <div class="chip online"><span class="pulse"></span>在線</div>
+      </div>
+      <div class="gauge-row">
+        <div class="gauge"><div class="gauge-val" style="color:var(--green)">${dev.temperature_c}°C</div><div class="gauge-lbl">溫度</div><div class="gauge-sub" style="color:var(--green)">正常範圍</div></div>
+        <div class="gauge"><div class="gauge-val" style="color:var(--${hc==='warn'?'amber':'green'})">${dev.humidity_pct}%</div><div class="gauge-lbl">濕度</div><div class="gauge-sub" style="color:var(--${hc==='warn'?'amber':'green'})">${hc==='warn'?'略高':'正常'}</div></div>
+        <div class="gauge"><div class="gauge-val" style="color:var(--blue)">${dev.power_kwh} kWh</div><div class="gauge-lbl">耗電</div><div class="gauge-sub" style="color:var(--green)">低耗能</div></div>
+        <div class="gauge"><div class="gauge-val">${dev.rpm} rpm</div><div class="gauge-lbl">轉速</div><div class="gauge-sub" style="color:var(--green)">正常</div></div>
+      </div>
+    `;
+
+    document.getElementById('device-row2').innerHTML = `
+      <div class="card">
+        <div class="card-head"><div class="card-title">📊 今日運作紀錄</div></div>
+        ${mrow('今日投料次數', dev.daily_feeds+' 次')}
+        ${mrow('運行時間', dev.runtime_hours+' 小時')}
+        ${mrow('最後投料', dev.last_feed_time)}
+        ${mrow('歷史異常次數', '<span style="color:var(--green)">'+dev.total_error_count+' 次</span>')}
+        ${mrow('連續正常天數', '<span style="color:var(--green)">'+dev.consecutive_ok_days+' 天</span>')}
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">⚠️ 異常與警報</div></div>
+        ${dev.alerts.map(a=>`<div class="alert ${a.level}" style="margin-bottom:10px">⚠️ ${a.message}</div>`).join('')}
+        <div class="alert ok">✅ 溫度、轉速、耗電均在正常範圍</div>
+        <div style="margin-top:14px">${prog('料桶容量',dev.bin_capacity_pct,'pb-a')}</div>
+      </div>
+    `;
+
+    document.getElementById('device-log').innerHTML = `
+      <div class="card-head"><div class="card-title">📋 操作記錄</div></div>
+      <table class="tbl">
+        <thead><tr><th>時間</th><th>事件</th><th>數值</th><th>狀態</th></tr></thead>
+        <tbody>${dev.logs.map(l=>`<tr><td>${l.time}</td><td>${l.event}</td><td>${l.value}</td><td>${tag(l.status==='ok'?'正常':l.status==='warn'?'警告':'錯誤',l.status)}</td></tr>`).join('')}</tbody>
+      </table>
+    `;
+    Renderers.animateProgress();
+  },
+
+  async carbon() {
+    const c = await getData('carbon', `/devices/${Auth.deviceId}/carbon`);
+    document.getElementById('carbon-kpis').innerHTML = [
+      kpi('g','🌿','累積減碳',c.total_carbon_kg.toLocaleString(),' kg CO₂e','↑ 自安裝以來','up'),
+      kpi('g','📅','本月減碳',c.month_carbon_kg,' kg','↑ 24% 較上月','up'),
+      kpi('a','💵','累積節省','NT$'+c.total_savings_ntd.toLocaleString(),'','本月 NT$'+c.month_savings_ntd.toLocaleString(),'neu'),
+      kpi('b','🎖','碳權等值',c.carbon_credits_tco2,' tCO₂e','≈ NT$1,428','neu'),
+    ].join('');
+
+    document.getElementById('carbon-chart').innerHTML = `
+      <div class="card-head"><div class="card-title">📊 月度減碳趨勢（近12個月）</div></div>
+      ${svgChart(c.monthly_trend,'#4ade80','tg2')}
+    `;
+
+    const sb = c.savings_breakdown;
+    document.getElementById('carbon-row2').innerHTML = `
+      <div class="card">
+        <div class="card-head"><div class="card-title">🌳 等值換算（本月）</div></div>
+        <div class="eco-item"><div class="eco-ei">🌳</div><div style="flex:1"><div class="eco-lbl">種樹等值</div><div class="eco-val">${c.tree_equivalent} 棵</div></div></div>
+        <div class="eco-item"><div class="eco-ei">🚗</div><div style="flex:1"><div class="eco-lbl">少開汽車</div><div class="eco-val">${c.car_km_equivalent.toLocaleString()} 公里</div></div></div>
+        <div class="eco-item"><div class="eco-ei">✈️</div><div style="flex:1"><div class="eco-lbl">等於飛行</div><div class="eco-val">台北→東京 1.2 趟</div></div></div>
+        <div class="eco-item"><div class="eco-ei">🗑️</div><div style="flex:1"><div class="eco-lbl">減少清運</div><div class="eco-val">${c.cleaning_saved} 次</div></div></div>
+        <div class="eco-item"><div class="eco-ei">💧</div><div style="flex:1"><div class="eco-lbl">節省用水</div><div class="eco-val">${c.water_saved_l.toLocaleString()} 公升</div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">💰 節費明細（本月）</div></div>
+        ${mrow('清運費節省','<span style="color:var(--green)">NT$'+sb.cleaning+'</span>')}
+        ${mrow('廚餘處理費','<span style="color:var(--green)">NT$'+sb.processing+'</span>')}
+        ${mrow('人工節省','<span style="color:var(--green)">NT$'+sb.labor+'</span>')}
+        ${mrow('電費成本','<span style="color:var(--red)">NT$'+sb.electricity_cost+'</span>')}
+        <div class="mrow" style="border-top:1px solid var(--b2);margin-top:4px">
+          <span class="mlbl" style="font-weight:600">淨節省</span>
+          <span class="mval" style="color:var(--green);font-size:16px;font-weight:700">NT$${(sb.cleaning+sb.processing+sb.labor+sb.electricity_cost).toLocaleString()}</span>
+        </div>
+      </div>
+    `;
+  },
+
+  async achieve() {
+    const a = await getData('achieve', `/devices/${Auth.deviceId}/achievements`);
+    const pct = Math.round(a.level_pts/a.next_level_pts*100);
+
+    document.getElementById('achieve-level').innerHTML = `
+      <div class="card-head"><div class="card-title">⭐ 等級進度</div></div>
+      <div style="display:flex;align-items:center;gap:20px;padding:10px 0">
+        <div style="text-align:center;flex-shrink:0"><div style="font-size:42px;line-height:1">🏆</div><div style="font-size:11px;color:var(--amber);font-weight:600;margin-top:6px">黃金永續</div></div>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+            <span style="font-size:14px;font-weight:600;color:var(--amber)">${a.level} ⭐⭐⭐</span>
+            <span style="font-size:12px;color:var(--m2)">還差 ${a.next_level_pts-a.level_pts} pts 升級</span>
+          </div>
+          <div class="prog-track" style="height:8px"><div class="prog-bar pb-a" style="width:0%" data-target="${pct}%"></div></div>
+          <div style="display:flex;justify-content:space-between;margin-top:6px">
+            <span style="font-size:10px;color:var(--m1)">${a.level_pts} pts</span>
+            <span style="font-size:10px;color:var(--m1)">${a.next_level_pts} pts（${a.next_level}）</span>
+          </div>
+        </div>
+        <div style="text-align:center;flex-shrink:0;opacity:.35"><div style="font-size:42px;line-height:1">💎</div><div style="font-size:11px;color:var(--m1);font-weight:600;margin-top:6px">鉑金永續</div></div>
+      </div>
+    `;
+
+    const emojiMap = {s7:'🔥',c100:'🌍',e30:'⚡',fm:'🌱',rpt:'📊',t1:'🎯',top3:'🏆',c1t:'💎'};
+    document.getElementById('achieve-row2').innerHTML = `
+      <div class="card">
+        <div class="card-head"><div class="card-title">🎖 勳章</div></div>
+        <div class="medal-grid">${a.medals.map(m=>`<div class="medal-item${m.unlocked?'':' locked'}"><span class="me-emoji">${emojiMap[m.id]||'🏅'}</span>${m.name}</div>`).join('')}</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">🎯 本週任務</div></div>
+        ${a.tasks.map(t=>`<div class="task-item"><span class="task-icon">${t.done?'✅':t.pct>0?'🔄':'⬜'}</span><span class="task-text${t.done?' done':''}">${t.name}（${t.pts}pts）</span><span class="task-pct">${t.done?'完成！':t.pct+'%'}</span></div>`).join('')}
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--b1)">
+          <div style="font-size:10px;color:var(--m1);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">連擊系統</div>
+          ${mrow('🔥 連續使用', '<span style="color:var(--amber)">'+a.streak_days+' 天</span>')}
+          ${mrow('✨ 無故障', '<span style="color:var(--green)">'+a.no_error_days+' 天</span>')}
+        </div>
+      </div>
+    `;
+
+    document.getElementById('achieve-points').innerHTML = `
+      <div class="card-head"><div class="card-title">🎁 綠積分兌換</div></div>
+      <div class="g4">${[
+        ['🔧','免費保養','兌換 3,000 pts'],
+        ['💵','折抵租金','1pt = NT$0.1'],
+        ['📣','曝光推廣','平台首頁展示'],
+        ['⬆️','設備升級','兌換 10,000 pts'],
+      ].map(([i,n,d])=>`
+        <div style="background:var(--s2);border-radius:10px;padding:16px;text-align:center;border:1px solid var(--b1)">
+          <div style="font-size:28px;margin-bottom:8px">${i}</div>
+          <div style="font-size:12px;font-weight:600;margin-bottom:4px">${n}</div>
+          <div style="font-size:11px;color:var(--m2)">${d}</div>
+          <button class="btn btn-ghost" style="margin-top:10px;font-size:10px;padding:5px 12px" onclick="App.showNotif('🎁','${n}','功能即將上線，敬請期待！')">立即兌換</button>
+        </div>
+      `).join('')}</div>
+    `;
+    Renderers.animateProgress();
+  },
+
+  async rank() {
+    const r = await getData('rank', `/leaderboard?device_id=${Auth.deviceId}`);
+    const posClass = p => p===1?'gold':p===2?'silver':p===3?'bronze':'dim';
+
+    document.getElementById('rank-main').innerHTML = `
+      <div class="card">
+        <div class="card-head"><div class="card-title">🏆 減碳量排行</div><span style="font-size:11px;color:var(--m2)">本月 · 全平台</span></div>
+        <div class="rank-hero">
+          <div class="rank-num">#${r.my_rank}</div>
+          <div><div class="rank-il">你的排名</div><div class="rank-in">${r.store_name}</div><div class="rank-id">↑ 上升 ${r.my_rank_delta} 名，加油！</div></div>
+        </div>
+        <div class="rank-list">${r.leaderboard.map(item=>`
+          <div class="ri${item.is_me?' me':''}">
+            <span class="rpos ${item.is_me?'me':posClass(item.rank)}">${item.rank}</span>
+            <span class="rname" style="${item.is_me?'color:var(--green);font-weight:600':''}">
+              ${item.rank===1?'🥇 ':item.rank===2?'🥈 ':item.rank===3?'🥉 ':''}${item.name}${item.is_me?' ← 你':''}
+            </span>
+            <span class="rkg" style="${item.is_me?'color:var(--green)':''}">${item.kg} kg</span>
+          </div>`).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">👑 特別排行</div></div>
+        <div style="margin-bottom:16px">
+          <div style="font-size:11px;color:var(--m1);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px">效率王（kg / 坪）</div>
+          <div class="ri me"><span class="rpos me">1</span><span class="rname" style="color:var(--green);font-weight:600">${r.store_name} ← 你 🎉</span><span class="rkg" style="color:var(--green)">4.2 kg/坪</span></div>
+          <div class="ri"><span class="rpos bronze">2</span><span class="rname">御廚居</span><span class="rkg">3.9 kg/坪</span></div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--m1);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px">穩定王（零故障天數）</div>
+          <div class="ri"><span class="rpos gold">1</span><span class="rname">天香樓</span><span class="rkg">31 天</span></div>
+          <div class="ri me"><span class="rpos me">2</span><span class="rname" style="color:var(--green);font-weight:600">${r.store_name} ← 你</span><span class="rkg" style="color:var(--green)">27 天</span></div>
+        </div>
+      </div>
+    `;
+  },
+
+  async esg() {
+    document.getElementById('esg-main').innerHTML = `
+      <div class="card-head"><div class="card-title">📄 ESG 報告中心</div>
+        <button class="btn btn-primary" style="font-size:11px;padding:7px 16px" onclick="App.showNotif('📄','報告產生中','預計 30 秒後完成，完成後將通知您')">一鍵產生報告</button>
+      </div>
+      <div class="g3">${[
+        ['月報','2025 年 7 月報告','2025/07/18','2.4 MB'],
+        ['月報','2025 年 6 月報告','2025/06/30','2.1 MB'],
+        ['季報','2025 Q2 季報',   '2025/06/30','5.8 MB'],
+      ].map(([t,n,d,s])=>`
+        <div class="rcard">
+          <div class="rcard-top"><div class="rcard-type">${t}</div><div class="rcard-name">${n}</div><div class="rcard-date">生成於 ${d}</div></div>
+          <div class="rcard-bot"><span class="rcard-size">PDF · ${s}</span><button class="dl-btn" onclick="App.showNotif('⬇️','報告下載中','${n} 正在準備下載…')">⬇ 下載</button></div>
+        </div>
+      `).join('')}</div>
+    `;
+
+    document.getElementById('esg-row2').innerHTML = `
+      <div class="card">
+        <div class="card-head"><div class="card-title">📊 ESG 關鍵指標（本月）</div></div>
+        ${mrow('總處理廚餘量','1,120 kg')}
+        ${mrow('總減碳量','<span style="color:var(--green)">308 kg CO₂e</span>')}
+        ${mrow('節省清運費','<span style="color:var(--green)">NT$4,280</span>')}
+        ${mrow('設備稼動率','<span style="color:var(--green)">96.4%</span>')}
+        ${mrow('異常事件數','<span style="color:var(--green)">0 次</span>')}
+        <div class="alert ok" style="margin-top:12px">✅ 本月數據符合 ISO 14064 碳排放揭露標準</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">📤 分享報告</div></div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn btn-ghost" style="width:100%" onclick="App.showNotif('📱','分享至 LINE','連結已複製，請貼到 LINE 傳送')">📱 分享至 LINE</button>
+          <button class="btn btn-ghost" style="width:100%" onclick="App.showNotif('📊','投資人簡報','正在準備下載…')">📊 下載投資人簡報版</button>
+          <button class="btn btn-ghost" style="width:100%" onclick="App.showNotif('🏬','商場提報版','正在準備下載…')">🏬 商場提報版下載</button>
+        </div>
+      </div>
+    `;
+  },
+
+  async stores() {
+    const s = await getData('stores', `/organizations/${Auth.orgId}/stores/summary`);
+    document.getElementById('stores-kpis').innerHTML = [
+      kpi('g','🏪','門店總數',s.total,' 間',`${s.normal} 正常 · ${s.alert} 警報`,'neu'),
+      kpi('g','🌿','總減碳量',(s.total_carbon_kg/1000).toFixed(1),' 噸','↑ 本月','up'),
+      kpi('a','💰','總節省費用','NT$'+s.total_savings_ntd.toLocaleString(),'','↑ 本月','up'),
+      kpi('b','🏆','最佳門店',s.best_store,'','全平台 #1','neu'),
+    ].join('');
+
+    document.getElementById('stores-table').innerHTML = `
+      <div class="card-head"><div class="card-title">🏢 門店比較總表</div></div>
+      <table class="tbl">
+        <thead><tr><th>門店</th><th>設備狀態</th><th>本月處理量</th><th>本月減碳</th><th>節費</th><th>平台排名</th></tr></thead>
+        <tbody>${s.list.map(store=>`<tr>
+          <td style="font-weight:600">${store.name}</td>
+          <td>${tag(store.status==='ok'?'正常':'濕度偏高',store.status)}</td>
+          <td>${store.processed.toLocaleString()} kg</td>
+          <td style="color:var(--green)">${store.carbon} kg</td>
+          <td style="color:var(--green)">NT$${store.savings.toLocaleString()}</td>
+          <td style="font-family:var(--fh);font-weight:700;color:var(--green)">#${store.rank}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    `;
+  },
+
+  settings() {
+    const user = Auth.user || { name:'崇德餐廳' };
+    document.getElementById('settings-main').innerHTML = `
+      <div class="card">
+        <div class="card-head"><div class="card-title">🔔 通知設定</div></div>
+        ${[
+          ['設備異常通知','濕度、溫度超標時推播 LINE',true],
+          ['每日戰績摘要','每天早上 8:00 推送今日數據',true],
+          ['排名上升通知','排名進步時即時通知',true],
+          ['任務完成提醒','成就任務快完成時提醒',false],
+        ].map(([n,d,on])=>`
+          <div class="srow">
+            <div><div class="sname">${n}</div><div class="sdesc">${d}</div></div>
+            <div class="toggle${on?' on':''}" onclick="this.classList.toggle('on')"></div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">👤 帳號資訊</div></div>
+        ${mrow('帳號名稱', user.name||'—')}
+        ${mrow('登入方式', 'LINE 帳號')}
+        ${mrow('綁定設備', Auth.deviceId)}
+        ${mrow('帳號等級', '<span style="color:var(--amber)">黃金永續店家</span>')}
+        <div style="margin-top:16px;display:flex;gap:8px">
+          <button class="btn btn-ghost" style="flex:1" onclick="App.showNotif('✏️','編輯資訊','功能即將上線')">編輯資訊</button>
+          <button class="btn btn-danger" style="flex:1" onclick="Auth.logout()">登出</button>
+        </div>
+      </div>
+    `;
+  },
+
+  animateProgress() {
+    setTimeout(() => {
+      document.querySelectorAll('.prog-bar[data-target]').forEach(bar => {
+        bar.style.width = bar.dataset.target;
+      });
+    }, 100);
+  },
+};
+
+// ── APP CONTROLLER ──────────────────────────────────────────────
+const App = {
+  currentPage: 'dashboard',
+  pageMeta: {
+    dashboard: ['今日戰績總覽',  '即時監控您的廚餘處理成果'],
+    device:    ['設備監控',       'GB-1023 ｜ 即時運作狀態'],
+    carbon:    ['減碳分析',       '累積環境貢獻與節費明細'],
+    achieve:   ['成就中心',       '等級、勳章、積分兌換'],
+    rank:      ['排行榜',         '全平台減碳戰績比較'],
+    esg:       ['ESG 報告中心',   '一鍵產出符合標準的永續報告'],
+    stores:    ['多店管理',       '五間門店總覽與比較'],
+    settings:  ['帳號與設定',     '通知、帳號、權限管理'],
+  },
+
+  async nav(page) {
+    if (this.currentPage === page) return;
+    this.currentPage = page;
+
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+    const pg = document.getElementById('pg-' + page);
+    if (pg) pg.classList.add('active');
+
+    const navEl = document.querySelector(`[data-page="${page}"]`);
+    if (navEl) navEl.classList.add('active');
+
+    const [title, sub] = this.pageMeta[page] || [page, ''];
+    document.getElementById('pageTitle').textContent = title;
+    document.getElementById('pageSub').textContent = sub;
+
+    if (Renderers[page]) {
+      try { await Renderers[page](); }
+      catch(e) { console.error('Render error:', e); }
+    }
+  },
+
+  login() {
+    if (CONFIG.USE_MOCK) {
+      const btn = document.getElementById('lineLoginBtn');
+      btn.textContent = '驗證中…'; btn.disabled = true;
+      Auth.mockLogin();
+      setTimeout(() => this.boot(), 1400);
+    } else {
+      Auth.startLINELogin();
+    }
+  },
+
+  async boot() {
+    document.getElementById('loginWrap').classList.remove('show');
+    document.getElementById('appShell').style.display = 'flex';
+    const user = Auth.user;
+    if (user) {
+      document.getElementById('userName').textContent = user.name || 'Device ' + Auth.deviceId;
+      document.getElementById('userAvatar').textContent = (user.name||'U').charAt(0);
+    }
+    // Set today's date
+    document.getElementById('pageSub').textContent = new Date().toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+    await Renderers.dashboard();
+    setTimeout(() => this.showNotif('🎉','今日減碳創新高！','今日已達 10.8 kg CO₂e，超越昨日紀錄'), 1500);
+  },
+
+  showNotif(icon, title, body) {
+    document.getElementById('notif-icon').textContent  = icon;
+    document.getElementById('notif-title').textContent = title;
+    document.getElementById('notif-body').textContent  = body;
+    const n = document.getElementById('notif');
+    n.classList.remove('hidden');
+    clearTimeout(this._notifTimer);
+    this._notifTimer = setTimeout(() => n.classList.add('hidden'), 5000);
+  },
+};
+
+// ── INIT ─────────────────────────────────────────────────────────
+// Wire up nav clicks
+document.querySelectorAll('.nav-item[data-page]').forEach(el => {
+  el.addEventListener('click', () => App.nav(el.dataset.page));
+});
+
+// Check if already logged in
+if (Auth.isLoggedIn()) App.boot();
+</script>
+</body>
+</html>
